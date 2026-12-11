@@ -1,7 +1,7 @@
 """Aplicación web Flask para la Calculadora con Feature Toggles y Health Check.
 
-Expone endpoints REST para operar la calculadora, consultar el estado de
-feature flags en ConfigCat y verificar la salud del servicio en Render (/health).
+Expone endpoints REST completos (suma, resta, multiplicación, división,
+historial y health check) protegidos por Feature Flags compatibles con ConfigCat.
 """
 
 import os
@@ -10,7 +10,17 @@ from typing import Optional
 from flask import Flask, jsonify, request, send_from_directory
 
 from feature_flags import FeatureFlagService
-from main import Calculator
+from main import Calculator, DivisionPorCeroError
+
+
+def _parse_operands():
+    """Extrae y valida los parámetros numéricos `a` y `b` de la query string."""
+    a = float(request.args["a"])
+    b = float(request.args["b"])
+    # Conservar enteros limpios cuando no tienen parte decimal
+    a_val = int(a) if a.is_integer() else a
+    b_val = int(b) if b.is_integer() else b
+    return a_val, b_val
 
 
 def create_app(flag_service: Optional[FeatureFlagService] = None) -> Flask:
@@ -39,10 +49,9 @@ def create_app(flag_service: Optional[FeatureFlagService] = None) -> Flask:
     def api_sumar():
         """Endpoint base de suma (siempre habilitado)."""
         try:
-            a = int(request.args["a"])
-            b = int(request.args["b"])
+            a, b = _parse_operands()
         except (KeyError, ValueError):
-            return jsonify({"error": "Parámetros 'a' y 'b' enteros requeridos"}), 400
+            return jsonify({"error": "Parámetros numéricos 'a' y 'b' requeridos"}), 400
         return jsonify({"operacion": "suma", "resultado": calc.sum(a, b)}), 200
 
     @app.get("/api/resta")
@@ -52,11 +61,46 @@ def create_app(flag_service: Optional[FeatureFlagService] = None) -> Flask:
         if not flags.is_enabled("resta_enabled", user_id=user_id):
             return jsonify({"error": "feature_disabled", "flag": "resta_enabled"}), 404
         try:
-            a = int(request.args["a"])
-            b = int(request.args["b"])
+            a, b = _parse_operands()
         except (KeyError, ValueError):
-            return jsonify({"error": "Parámetros 'a' y 'b' enteros requeridos"}), 400
+            return jsonify({"error": "Parámetros numéricos 'a' y 'b' requeridos"}), 400
         return jsonify({"operacion": "resta", "resultado": calc.resta(a, b)}), 200
+
+    @app.get("/api/multiplicar")
+    def api_multiplicar():
+        """Endpoint de multiplicación protegido detrás de `multiplicacion_enabled`."""
+        user_id = request.args.get("user_id", "anonymous")
+        if not flags.is_enabled("multiplicacion_enabled", user_id=user_id):
+            return jsonify({"error": "feature_disabled", "flag": "multiplicacion_enabled"}), 404
+        try:
+            a, b = _parse_operands()
+        except (KeyError, ValueError):
+            return jsonify({"error": "Parámetros numéricos 'a' y 'b' requeridos"}), 400
+        return jsonify({"operacion": "multiplicacion", "resultado": calc.multiplicar(a, b)}), 200
+
+    @app.get("/api/dividir")
+    def api_dividir():
+        """Endpoint de división con validación de cero detrás de `division_enabled`."""
+        user_id = request.args.get("user_id", "anonymous")
+        if not flags.is_enabled("division_enabled", user_id=user_id):
+            return jsonify({"error": "feature_disabled", "flag": "division_enabled"}), 404
+        try:
+            a, b = _parse_operands()
+        except (KeyError, ValueError):
+            return jsonify({"error": "Parámetros numéricos 'a' y 'b' requeridos"}), 400
+        try:
+            resultado = calc.dividir(a, b)
+        except DivisionPorCeroError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"operacion": "division", "resultado": resultado}), 200
+
+    @app.get("/api/historial")
+    def api_historial():
+        """Endpoint del historial de operaciones detrás de `historial_enabled`."""
+        user_id = request.args.get("user_id", "anonymous")
+        if not flags.is_enabled("historial_enabled", user_id=user_id):
+            return jsonify({"error": "feature_disabled", "flag": "historial_enabled"}), 404
+        return jsonify({"historial": calc.obtener_historial()}), 200
 
     return app
 

@@ -12,4 +12,5 @@ class Calculator:
         """Retorna la suma de dos números enteros a + b."""
         return a + b
 
-# Prueba de verificaci�n de Branch Protection / Ruleset en main (Lab TBD)
+
+# Prueba de verificación de Branch Protection / Ruleset en main (Lab TBD)

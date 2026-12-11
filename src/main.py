@@ -11,3 +11,6 @@ class Calculator:
     def sum(self, a: int, b: int) -> int:
         """Retorna la suma de dos números enteros a + b."""
         return a + b
+
+
+# Prueba de verificación de Branch Protection / Ruleset en main (Lab TBD)

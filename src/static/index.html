@@ -9,7 +9,7 @@
 <body>
   <main class="card">
     <h1>Calculadora TBD + ConfigCat</h1>
-    <p class="subtitle">Entrega incremental detrás de Feature Toggles</p>
+    <p class="subtitle">Entrega incremental detrás de Feature Toggles (100% GA)</p>
 
     <div class="field">
       <label for="userId">Usuario (Targeting Rollout):</label>
@@ -24,12 +24,17 @@
 
     <div class="actions">
       <button type="button" onclick="calcular('sumar')">Sumar (+)</button>
-      <!-- El botón de resta se muestra únicamente cuando `resta_enabled` está activo -->
       <button id="btnResta" type="button" class="hidden" onclick="calcular('resta')">Restar (-)</button>
+      <button id="btnMultiplicar" type="button" class="hidden" onclick="calcular('multiplicar')">Multiplicar (×)</button>
+      <button id="btnDividir" type="button" class="hidden" onclick="calcular('dividir')">Dividir (÷)</button>
     </div>
 
     <section class="result" id="resultado">Resultado: —</section>
     <section class="flags-box" id="flagsEstado"></section>
+    <section class="flags-box hidden" id="historialBox">
+      <strong>Historial reciente:</strong>
+      <ul id="historialLista"></ul>
+    </section>
   </main>
 
   <script src="script.js"></script>

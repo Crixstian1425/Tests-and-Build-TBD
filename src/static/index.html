@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Web — TBD &amp; Feature Flags</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="card">
+    <h1>Calculadora TBD + ConfigCat</h1>
+    <p class="subtitle">Entrega incremental detrás de Feature Toggles</p>
+
+    <div class="field">
+      <label for="userId">Usuario (Targeting Rollout):</label>
+      <input id="userId" type="text" value="tester-interno" />
+      <button id="refreshFlags" type="button">Actualizar Flags</button>
+    </div>
+
+    <div class="inputs">
+      <input id="numA" type="number" placeholder="Número A" value="10" />
+      <input id="numB" type="number" placeholder="Número B" value="4" />
+    </div>
+
+    <div class="actions">
+      <button type="button" onclick="calcular('sumar')">Sumar (+)</button>
+      <!-- El botón de resta se muestra únicamente cuando `resta_enabled` está activo -->
+      <button id="btnResta" type="button" class="hidden" onclick="calcular('resta')">Restar (-)</button>
+    </div>
+
+    <section class="result" id="resultado">Resultado: —</section>
+    <section class="flags-box" id="flagsEstado"></section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

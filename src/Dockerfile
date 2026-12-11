@@ -1,15 +1,17 @@
-# Imagen base ligera de Python 3.11
+# Imagen base ligera de Python 3.11 para producción en Render/GHCR
 FROM python:3.11-slim
 
-# Directorio de trabajo dentro del contenedor
 WORKDIR /app
 
-# Copiar e instalar dependencias primero para aprovechar la caché de capas
+# Instalar dependencias primero para aprovechar caché de Docker
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copiar el código fuente de la aplicación
+# Copiar código de backend y frontend estático
 COPY . .
 
-# Comando por defecto al iniciar el contenedor
-CMD ["python", "main.py"]
+# Exponer puerto estándar del servidor WSGI Gunicorn
+EXPOSE 5000
+
+# Iniciar aplicación Flask vía Gunicorn respetando la variable PORT de Render
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-5000} app:app"]

@@ -1,0 +1,66 @@
+/* Estilos base responsivos para la Calculadora Web TBD */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: #f8fafc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.card {
+  background: #1e293b;
+  padding: 2rem;
+  border-radius: 12px;
+  width: min(480px, 92vw);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin-top: -0.5rem;
+}
+
+.field, .inputs, .actions {
+  display: flex;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+
+input {
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+button {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #3b82f6;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2563eb;
+}
+
+.hidden {
+  display: none;
+}
+
+.result, .flags-box {
+  background: #0f172a;
+  padding: 0.85rem;
+  border-radius: 8px;
+  margin-top: 0.8rem;
+  font-family: ui-monospace, monospace;
+}

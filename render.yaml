@@ -1,0 +1,16 @@
+# Blueprint de despliegue continuo (Auto-Deploy) en Render (Taller 3)
+services:
+  - type: web
+    name: tests-and-build-tbd
+    runtime: python
+    branch: main
+    autoDeploy: true
+    rootDir: src
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: CONFIGCAT_SDK_KEY
+        sync: false  # Configurar manualmente en el dashboard de Render (secreto)
